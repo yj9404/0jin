@@ -1,8 +1,10 @@
 ---
 // 리콜체크 홈: frontend/src/pages/HomePage.tsx (TDS Top · SearchField · Button weak · Tab), 목록은 components/RecallCard.tsx
-// 입력한 검색어와 결과 목록의 글자는 회색 막대로 둔다(예시 데이터를 쓰지 않는다)
-// 반복(8초): 검색창에 입력 → 검색 → 탭 아래 결과 카드가 나타남. 기본 스타일(정지 화면)은 결과가 나온 장면이다.
+// 검색어 "우유"는 리콜체크 테스트에서 쓰는 예시 검색어. 결과 목록의 글자는 회색 막대로 둔다(예시 데이터를 쓰지 않는다)
+// 반복(8초): 검색창에 한 글자씩 입력 → 검색 → 탭 아래 결과 카드가 나타남. 기본 스타일(정지 화면)은 결과가 나온 장면이다.
 const tabs = ['전체', '식품', '공산품', '자동차'];
+const QUERY = '우유';
+const TYPE_GAP_MS = 320; // 글자 사이 간격
 ---
 <div class="m">
   <span class="title">회수·판매중지 제품을<br />확인해요</span>
@@ -11,8 +13,10 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#B0B8C1" stroke-width="2.2" /><path d="M16 16l4 4" stroke="#B0B8C1" stroke-width="2.2" stroke-linecap="round" /></svg>
       <span class="input">
         <span class="placeholder">제품명이나 업체명을 입력해요</span>
-        <span class="typed"></span>
-        <span class="caret"><i></i></span>
+        <span class="query">
+          {[...QUERY].map((ch, i) => <span class="ch" style={`animation-delay: ${i * TYPE_GAP_MS}ms`}>{ch}</span>)}
+          <span class="caret"><i></i></span>
+        </span>
       </span>
     </span>
     <span class="go">검색</span>
@@ -65,7 +69,7 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
     overflow: hidden;
   }
   .field svg { width: 16px; height: 16px; flex-shrink: 0; }
-  /* 자리표시 문구·입력한 글자·커서를 한 칸에 겹친다 */
+  /* 자리표시 문구와 입력 줄(글자 + 커서)을 한 칸에 겹친다 */
   .input {
     flex: 1;
     min-width: 0;
@@ -75,15 +79,16 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
   }
   .input > * { grid-area: 1 / 1; }
   .placeholder { opacity: 0; }
-  .typed {
-    width: 64px;
-    height: 9px;
-    border-radius: 3px;
-    background: #4e5968;
+  /* 커서는 글자 바로 뒤에 붙어 있어서, 글자가 하나씩 생길 때마다 저절로 따라간다 */
+  .query {
+    display: flex;
+    align-items: center;
+    color: #191f28;
   }
+  .ch { display: inline-block; overflow: hidden; }
   .caret {
+    margin-left: 1px;
     opacity: 0;
-    transform: translateX(65px);
   }
   .caret i {
     display: block;
@@ -144,9 +149,11 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
   .company { width: 45%; background: #e5e8eb; }
   .thumb { width: 44px; height: 44px; border-radius: 8px; background: #f2f4f6; flex-shrink: 0; }
 
-  /* 8초 루프. 1% = 80ms */
+  /* 8초 루프. 1% = 80ms.
+     0.6s 커서 → 1.0s "우"(자리표시 문구가 사라짐) → 1.32s "유" → 1.84s 검색 눌림(커서 사라짐) → 2.24s 결과 */
   .placeholder { animation: rc-placeholder 8s infinite both; }
-  .typed { animation: rc-typed 8s infinite both; }
+  /* 글자는 정해진 순간에 한 번에 생긴다(steps). 지연은 글자마다 인라인으로 준다 */
+  .ch { animation: rc-char 8s steps(1, end) infinite both; }
   .caret { animation: rc-caret 8s infinite both; }
   .go { animation: rc-press 8s var(--ease-out) infinite both; }
   .results li { animation: rc-result 8s var(--ease-out) infinite both; }
@@ -157,26 +164,25 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
     12.5%, 95% { opacity: 0; }
     98%, 100% { opacity: 1; }
   }
-  /* 첫 글자는 바로, 나머지는 한 글자씩(steps) */
-  @keyframes rc-typed {
-    0%, 12.5% { clip-path: inset(0 100% 0 0); opacity: 1; animation-timing-function: steps(4, jump-start); }
-    25%, 92% { clip-path: inset(0 0 0 0); opacity: 1; }
-    95%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+  @keyframes rc-char {
+    0% { max-width: 0; opacity: 1; }
+    12.5% { max-width: 2em; opacity: 1; }
+    92% { max-width: 2em; opacity: 1; animation-timing-function: ease; }
+    95%, 100% { max-width: 2em; opacity: 0; }
   }
   @keyframes rc-caret {
-    0%, 7.5% { opacity: 0; transform: translateX(0); }
-    8%, 12.5% { opacity: 1; transform: translateX(0); animation-timing-function: steps(4, jump-start); }
-    25%, 36.5% { opacity: 1; transform: translateX(65px); }
-    37%, 100% { opacity: 0; transform: translateX(65px); }
+    0%, 7.5% { opacity: 0; }
+    8%, 24% { opacity: 1; }
+    24.5%, 100% { opacity: 0; }
   }
   @keyframes rc-press {
-    0%, 32.5% { transform: none; }
-    34% { transform: scale(0.96); }
-    36.5%, 100% { transform: none; }
+    0%, 23% { transform: none; }
+    24.5% { transform: scale(0.96); }
+    27%, 100% { transform: none; }
   }
   @keyframes rc-result {
-    0%, 38% { opacity: 0; transform: translateY(8px); }
-    42.5%, 92% { opacity: 1; transform: none; }
+    0%, 28% { opacity: 0; transform: translateY(8px); }
+    32.5%, 92% { opacity: 1; transform: none; }
     95%, 100% { opacity: 0; transform: none; }
   }
   @keyframes rc-blink {
