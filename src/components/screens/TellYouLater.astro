@@ -118,6 +118,13 @@
     text-align: center;
     padding: 14px;
   }
+  /* 화면이 낮으면(모바일 커버의 340px) 하단 버튼까지 보이도록 간격과 큰 제목만 줄인다. 구성은 같다 */
+  @container (max-height: 400px) {
+    .m { padding: 18px 20px 20px; gap: 12px; }
+    .head { padding-bottom: 12px; }
+    .teaser { font-size: 22px; }
+    .cta { padding: 12px; }
+  }
 
   /* 9초 루프. 1% = 90ms. 들어올 때 360ms, 나갈 때는 다 같이 270ms */
   .first { animation: tyl-first 9s var(--ease-out) infinite both; }

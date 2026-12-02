@@ -8,7 +8,8 @@
  *
  * 목업 화면의 반복 애니메이션은 각 목업이 CSS로 갖고, 언제 움직일지는 여기서 정한다.
  *   - 화면 밖에 있는 커버는 멈춘다(아래 스크립트가 data-paused를 붙였다 뗀다).
- *   - prefers-reduced-motion: reduce면 전부 끈다. 목업의 기본 스타일이 루프의 "완료된 장면"이라 그 장면이 남는다.
+ *   - 움직임이 꺼져 있으면(<html data-motion="off">: 푸터 토글, 기본값은 OS reduced-motion) 전부 끈다.
+ *     목업의 기본 스타일이 루프의 "완료된 장면"이라 그 장면이 정지 화면으로 남는다.
  *   - archived는 움직이지 않는다(흑백 정지 화면). 목업 쪽도 애니메이션이 없다.
  */
 import { Image } from 'astro:assets';
@@ -32,7 +33,7 @@ const animated = Mockup !== null && service.status !== 'archived';
 <div
   class:list={['cover', `size-${size}`, `is-${service.status}`]}
   style={`--card-bg: ${service.color}; --card-ink: ${ink};`}
-  data-motion={animated ? '' : undefined}
+  data-loop={animated ? '' : undefined}
   transition:name={`cover-${service.slug}`}
 >
   <div class="art">
@@ -61,7 +62,7 @@ const animated = Mockup !== null && service.status !== 'archived';
     observer = new IntersectionObserver((entries) => {
       for (const e of entries) e.target.toggleAttribute('data-paused', !e.isIntersecting);
     });
-    for (const el of document.querySelectorAll('[data-motion]')) observer.observe(el);
+    for (const el of document.querySelectorAll('[data-loop]')) observer.observe(el);
   });
 </script>
 
@@ -106,6 +107,8 @@ const animated = Mockup !== null && service.status !== 'archived';
     overflow: hidden;
     background: #ffffff;
     transition: transform 300ms var(--ease-out);
+    /* 목업이 화면 높이에 맞춰 배치를 줄일 수 있게(@container) */
+    container-type: size;
   }
   /* 목업 애니메이션 제어. 목업마다 키프레임이 달라도 여기 한 곳에서 멈추고 끈다 */
   .cover[data-paused] .screen :global(*),
@@ -158,11 +161,19 @@ const animated = Mockup !== null && service.status !== 'archived';
     }
   }
 
+  /* 움직임 끔: 푸터 토글이나 OS reduced-motion(BaseLayout head 스크립트가 data-motion을 정한다) */
+  :global(html[data-motion='off']) .screen { transition: none; }
+  :global(html[data-motion='off']) .screen :global(*),
+  :global(html[data-motion='off']) .screen :global(*::before),
+  :global(html[data-motion='off']) .screen :global(*::after) {
+    animation: none !important;
+  }
+  /* 스크립트가 돌지 않아 data-motion이 없을 때는 OS 설정을 그대로 따른다 */
   @media (prefers-reduced-motion: reduce) {
-    .screen { transition: none; }
-    .screen :global(*),
-    .screen :global(*::before),
-    .screen :global(*::after) {
+    :global(html:not([data-motion])) .screen { transition: none; }
+    :global(html:not([data-motion])) .screen :global(*),
+    :global(html:not([data-motion])) .screen :global(*::before),
+    :global(html:not([data-motion])) .screen :global(*::after) {
       animation: none !important;
     }
   }

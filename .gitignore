@@ -21,3 +21,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# 로컬 에이전트 스킬
+.agents/
+skills-lock.json
