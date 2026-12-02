@@ -1,5 +1,7 @@
 ---
-// 리콜체크 홈: frontend/src/pages/HomePage.tsx (TDS Top · SearchField · Button weak · Tab)
+// 리콜체크 홈: frontend/src/pages/HomePage.tsx (TDS Top · SearchField · Button weak · Tab), 목록은 components/RecallCard.tsx
+// 입력한 검색어와 결과 목록의 글자는 회색 막대로 둔다(예시 데이터를 쓰지 않는다)
+// 반복(8초): 검색창에 입력 → 검색 → 탭 아래 결과 카드가 나타남. 기본 스타일(정지 화면)은 결과가 나온 장면이다.
 const tabs = ['전체', '식품', '공산품', '자동차'];
 ---
 <div class="m">
@@ -7,7 +9,11 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
   <div class="search">
     <span class="field">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="#B0B8C1" stroke-width="2.2" /><path d="M16 16l4 4" stroke="#B0B8C1" stroke-width="2.2" stroke-linecap="round" /></svg>
-      제품명이나 업체명을 입력해요
+      <span class="input">
+        <span class="placeholder">제품명이나 업체명을 입력해요</span>
+        <span class="typed"></span>
+        <span class="caret"><i></i></span>
+      </span>
     </span>
     <span class="go">검색</span>
   </div>
@@ -15,6 +21,18 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
   <div class="tabs">
     {tabs.map((t, i) => <span class:list={{ on: i === 0 }}>{t}</span>)}
   </div>
+  <ul class="results">
+    {[0, 1].map(() => (
+      <li>
+        <span class="body">
+          <span class="grade"></span>
+          <span class="line name"></span>
+          <span class="line company"></span>
+        </span>
+        <span class="thumb"></span>
+      </li>
+    ))}
+  </ul>
 </div>
 
 <style>
@@ -47,6 +65,33 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
     overflow: hidden;
   }
   .field svg { width: 16px; height: 16px; flex-shrink: 0; }
+  /* 자리표시 문구·입력한 글자·커서를 한 칸에 겹친다 */
+  .input {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    align-items: center;
+    justify-items: start;
+  }
+  .input > * { grid-area: 1 / 1; }
+  .placeholder { opacity: 0; }
+  .typed {
+    width: 64px;
+    height: 9px;
+    border-radius: 3px;
+    background: #4e5968;
+  }
+  .caret {
+    opacity: 0;
+    transform: translateX(65px);
+  }
+  .caret i {
+    display: block;
+    width: 1.5px;
+    height: 15px;
+    background: #3182f6;
+    animation: rc-blink 1s steps(1) infinite;
+  }
   .go {
     background: #3182f6;
     color: #ffffff;
@@ -76,4 +121,66 @@ const tabs = ['전체', '식품', '공산품', '자동차'];
   }
   .tabs span { padding: 8px 0 10px; }
   .tabs .on { color: #191f28; box-shadow: inset 0 -2px 0 #191f28; }
+  /* RecallCard: 왼쪽에 등급·제품명·업체명, 오른쪽에 썸네일 */
+  .results {
+    list-style: none;
+    margin: -4px 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .results li {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: #f9fafb;
+  }
+  .body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .grade { width: 30px; height: 14px; border-radius: 4px; background: #ffeeee; }
+  .line { height: 9px; border-radius: 3px; }
+  .name { width: 70%; background: #d1d6db; }
+  .company { width: 45%; background: #e5e8eb; }
+  .thumb { width: 44px; height: 44px; border-radius: 8px; background: #f2f4f6; flex-shrink: 0; }
+
+  /* 8초 루프. 1% = 80ms */
+  .placeholder { animation: rc-placeholder 8s infinite both; }
+  .typed { animation: rc-typed 8s infinite both; }
+  .caret { animation: rc-caret 8s infinite both; }
+  .go { animation: rc-press 8s var(--ease-out) infinite both; }
+  .results li { animation: rc-result 8s var(--ease-out) infinite both; }
+  .results li:nth-child(2) { animation-delay: 60ms; }
+
+  @keyframes rc-placeholder {
+    0%, 12.4% { opacity: 1; }
+    12.5%, 95% { opacity: 0; }
+    98%, 100% { opacity: 1; }
+  }
+  /* 첫 글자는 바로, 나머지는 한 글자씩(steps) */
+  @keyframes rc-typed {
+    0%, 12.5% { clip-path: inset(0 100% 0 0); opacity: 1; animation-timing-function: steps(4, jump-start); }
+    25%, 92% { clip-path: inset(0 0 0 0); opacity: 1; }
+    95%, 100% { clip-path: inset(0 0 0 0); opacity: 0; }
+  }
+  @keyframes rc-caret {
+    0%, 7.5% { opacity: 0; transform: translateX(0); }
+    8%, 12.5% { opacity: 1; transform: translateX(0); animation-timing-function: steps(4, jump-start); }
+    25%, 36.5% { opacity: 1; transform: translateX(65px); }
+    37%, 100% { opacity: 0; transform: translateX(65px); }
+  }
+  @keyframes rc-press {
+    0%, 32.5% { transform: none; }
+    34% { transform: scale(0.96); }
+    36.5%, 100% { transform: none; }
+  }
+  @keyframes rc-result {
+    0%, 38% { opacity: 0; transform: translateY(8px); }
+    42.5%, 92% { opacity: 1; transform: none; }
+    95%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes rc-blink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
 </style>

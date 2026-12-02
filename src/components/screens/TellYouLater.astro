@@ -1,5 +1,6 @@
 ---
-// tell-you-later의 기본 테마(dm)에서 잠긴 편지 화면: src/themes/dm
+// tell-you-later의 기본 테마(dm)에서 잠긴 편지 화면: src/themes/dm (도착 안내 문구는 strings.ts의 arrival)
+// 반복(9초): 말풍선 둘이 차례로 도착 → 입력 중 표시 → 도착 안내로 바뀜. 기본 스타일은 마지막 장면이다.
 ---
 <div class="m">
   <div class="head">
@@ -15,7 +16,10 @@
   <div class="chat">
     <span class="bubble first">할 말이 있는데</span>
     <span class="bubble last">그게 뭐냐면…</span>
-    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="tail">
+      <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="arrival">2026년 12월 24일 0시에 도착해요.<br />그 전에는 누구도 읽을 수 없어요.</span>
+    </span>
   </div>
   <span class="cta">나도 예약 DM 보내기</span>
 </div>
@@ -70,29 +74,40 @@
     background: #efefef;
     padding: 10px 14px;
     font-size: 14px;
+    transform-origin: left bottom;
   }
   .first { border-radius: 20px 20px 20px 5px; }
   .last { border-radius: 5px 20px 20px 5px; }
-  .dots {
+  /* 입력 중 점과 도착 안내는 같은 자리에 겹쳐 두고 번갈아 보인다(자리가 늘지 않게) */
+  .tail {
     margin-top: 6px;
+    display: grid;
+    justify-items: start;
+    align-items: end;
+  }
+  .tail > * { grid-area: 1 / 1; }
+  .dots {
     display: flex;
     gap: 4px;
     background: #efefef;
     border-radius: 5px 20px 20px 20px;
     padding: 13px 14px;
+    opacity: 0;
+    transform-origin: left top;
   }
   .dots i {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: #000000;
-    animation: blink 1.2s infinite;
+    animation: tyl-blink 1.2s infinite;
   }
   .dots i:nth-child(2) { animation-delay: 0.15s; }
   .dots i:nth-child(3) { animation-delay: 0.3s; }
-  @keyframes blink {
-    0%, 80%, 100% { opacity: 0.25; }
-    40% { opacity: 1; }
+  .arrival {
+    font-size: 12px;
+    line-height: 16px; /* 두 줄이 입력 중 말풍선(32px)과 같은 높이 */
+    color: #737373;
   }
   .cta {
     border-radius: 25px;
@@ -102,5 +117,36 @@
     font-weight: 700;
     text-align: center;
     padding: 14px;
+  }
+
+  /* 9초 루프. 1% = 90ms. 들어올 때 360ms, 나갈 때는 다 같이 270ms */
+  .first { animation: tyl-first 9s var(--ease-out) infinite both; }
+  .last { animation: tyl-last 9s var(--ease-out) infinite both; }
+  .dots { animation: tyl-dots 9s var(--ease-out) infinite both; }
+  .arrival { animation: tyl-arrival 9s var(--ease-out) infinite both; }
+
+  @keyframes tyl-first {
+    0%, 4% { opacity: 0; transform: translateY(8px) scale(0.96); }
+    8%, 93% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tyl-last {
+    0%, 15% { opacity: 0; transform: translateY(8px) scale(0.96); }
+    19%, 93% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tyl-dots {
+    0%, 27% { opacity: 0; transform: translateY(6px) scale(0.96); }
+    31%, 52% { opacity: 1; transform: none; }
+    55%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tyl-arrival {
+    0%, 54% { opacity: 0; transform: translateY(4px); }
+    58%, 93% { opacity: 1; transform: none; }
+    96%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes tyl-blink {
+    0%, 80%, 100% { opacity: 0.25; }
+    40% { opacity: 1; }
   }
 </style>

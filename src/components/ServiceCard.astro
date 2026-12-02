@@ -43,8 +43,10 @@ const links = metaLinks(service);
     gap: 18px;
     min-width: 0;
   }
-  /* 화면이 올라오는 효과. 모든 카드가 상세 페이지로 링크된다 */
-  .card:hover :global(.screen),
+  /* 화면이 올라오는 효과. 모든 카드가 상세 페이지로 링크된다. 터치 기기에서는 탭이 hover로 남지 않게 막는다 */
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover :global(.screen) { transform: translateY(-14px); }
+  }
   .card:focus-within :global(.screen) {
     transform: translateY(-14px);
   }

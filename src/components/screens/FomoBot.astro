@@ -1,11 +1,14 @@
 ---
 // FomoBot 웹(다크 테마) 급등 랭킹 화면: frontend/src/tokens.ts, components/RankingRow.tsx
-// 순위·등락률은 예시 값
+// 순위·등락률은 예시 값. pct는 기간(전일·7일·1개월) 순서
+// 반복(9초): 기간 칩이 전일 → 7일 → 1개월로 넘어가며 등락률이 굴러 바뀐다. 기본 스타일(정지 화면)은 7일이다.
+const periods = ['전일', '7일', '1개월'];
+const STILL = 1; // 정지 화면에서 보이는 기간: 7일
 const rows = [
-  { rank: '01', pct: '+18.2%' },
-  { rank: '02', pct: '+12.7%' },
-  { rank: '03', pct: '+9.4%' },
-  { rank: '04', pct: '+6.1%' },
+  { rank: '01', pct: ['+7.3%', '+18.2%', '+41.6%'] },
+  { rank: '02', pct: ['+5.8%', '+12.7%', '+29.3%'] },
+  { rank: '03', pct: ['+4.1%', '+9.4%', '+22.8%'] },
+  { rank: '04', pct: ['+2.9%', '+6.1%', '+15.4%'] },
 ];
 ---
 <div class="m">
@@ -14,9 +17,7 @@ const rows = [
     <span>부동산</span>
   </div>
   <div class="chips">
-    <span>전일</span>
-    <span class="on">7일</span>
-    <span>1개월</span>
+    {periods.map((p, i) => <span class:list={{ on: i === STILL }}>{p}</span>)}
   </div>
   <span class="title">상승률 상위 ▲</span>
   <ol class="rows">
@@ -24,7 +25,8 @@ const rows = [
       <li>
         <span class="rank">{r.rank}</span>
         <span class="bar" aria-hidden="true"></span>
-        <span class="pct">{r.pct}</span>
+        {/* 마지막 칸은 첫 값을 한 번 더 둬서 루프 끝에서 처음으로 끊김 없이 이어진다 */}
+        <span class="pct"><span class="strip">{[...r.pct, r.pct[0]].map((v) => <span>{v}</span>)}</span></span>
       </li>
     ))}
   </ol>
@@ -91,10 +93,46 @@ const rows = [
     flex-shrink: 0;
   }
   .bar { flex: 1; height: 11px; border-radius: 4px; background: #161b26; }
+  /* 한 줄 높이 창. 안의 strip이 위로 굴러 다음 기간 값을 보여 준다 */
   .pct {
+    --line: 1.5em;
+    height: var(--line);
+    line-height: var(--line);
+    overflow: hidden;
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
     color: #1ecb81;
+  }
+  .strip {
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(-1 * var(--line)));
+  }
+
+  /* 9초 루프, 기간 하나에 3초. 바뀌는 순간은 270ms */
+  .strip { animation: fomo-roll 9s var(--ease-in-out) infinite both; }
+  /* 줄마다 조금씩 늦게. 간격은 점점 짧게 */
+  .rows li:nth-child(2) .strip { animation-delay: 50ms; }
+  .rows li:nth-child(3) .strip { animation-delay: 85ms; }
+  .rows li:nth-child(4) .strip { animation-delay: 105ms; }
+
+  /* 칩은 같은 키프레임을 3초씩 어긋나게 돈다(음수 지연이라 시작부터 자리가 맞는다) */
+  .chips span { animation: fomo-chip 9s ease infinite; }
+  .chips span:nth-child(2) { animation-delay: -6s; }
+  .chips span:nth-child(3) { animation-delay: -3s; }
+
+  @keyframes fomo-roll {
+    0%, 30% { transform: translateY(0); }
+    33.3%, 63.3% { transform: translateY(calc(-1 * var(--line))); }
+    66.6%, 96.6% { transform: translateY(calc(-2 * var(--line))); }
+    100% { transform: translateY(calc(-3 * var(--line))); }
+  }
+  @keyframes fomo-chip {
+    0%, 30% { background-color: rgba(62, 123, 250, 0.15); border-color: #3e7bfa; color: #7aa2ff; }
+    33.3%, 96.6% { background-color: transparent; border-color: rgba(255, 255, 255, 0.08); color: #9aa5b8; }
+    100% { background-color: rgba(62, 123, 250, 0.15); border-color: #3e7bfa; color: #7aa2ff; }
   }
 </style>

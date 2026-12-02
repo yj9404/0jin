@@ -5,6 +5,11 @@
  *   size 2 — size 3을 줄인 중간형
  *   size 1 — 가운데 화면만
  * transition:name이 같아 홈 카드 ↔ 상세 페이지 사이에서 커버가 이어진다(View Transitions).
+ *
+ * 목업 화면의 반복 애니메이션은 각 목업이 CSS로 갖고, 언제 움직일지는 여기서 정한다.
+ *   - 화면 밖에 있는 커버는 멈춘다(아래 스크립트가 data-paused를 붙였다 뗀다).
+ *   - prefers-reduced-motion: reduce면 전부 끈다. 목업의 기본 스타일이 루프의 "완료된 장면"이라 그 장면이 남는다.
+ *   - archived는 움직이지 않는다(흑백 정지 화면). 목업 쪽도 애니메이션이 없다.
  */
 import { Image } from 'astro:assets';
 import type { Service } from '../data/services';
@@ -22,10 +27,12 @@ const ink = service.ink ?? inkFor(service.color);
 const coverLines = (service.coverTitle ?? service.name).split('\n');
 const screen = service.screen;
 const Mockup = screen.type === 'mockup' ? mockups[screen.name] : null;
+const animated = Mockup !== null && service.status !== 'archived';
 ---
 <div
   class:list={['cover', `size-${size}`, `is-${service.status}`]}
   style={`--card-bg: ${service.color}; --card-ink: ${ink};`}
+  data-motion={animated ? '' : undefined}
   transition:name={`cover-${service.slug}`}
 >
   <div class="art">
@@ -34,7 +41,8 @@ const Mockup = screen.type === 'mockup' ? mockups[screen.name] : null;
         {coverLines.map((line, i) => (<>{i > 0 && <br />}{line}</>))}
       </span>
     )}
-    <div class="screen">
+    {/* 목업은 예시 화면(장식)이라 보조 기술에서 숨긴다. 서비스 설명은 카드 제목·한 줄 설명이 맡는다 */}
+    <div class="screen" aria-hidden={Mockup ? 'true' : undefined}>
       {Mockup && <Mockup />}
       {screen.type === 'image' &&
         (typeof screen.src === 'string'
@@ -44,6 +52,18 @@ const Mockup = screen.type === 'mockup' ? mockups[screen.name] : null;
   </div>
   {service.status === 'wip' && <span class="badge">만드는 중</span>}
 </div>
+
+<script>
+  // 화면 밖 커버의 반복 애니메이션을 멈춘다. ClientRouter로 페이지를 옮길 때마다 새 커버에 다시 건다.
+  let observer: IntersectionObserver | undefined;
+  document.addEventListener('astro:page-load', () => {
+    observer?.disconnect();
+    observer = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.toggleAttribute('data-paused', !e.isIntersecting);
+    });
+    for (const el of document.querySelectorAll('[data-motion]')) observer.observe(el);
+  });
+</script>
 
 <style>
   .cover {
@@ -85,7 +105,13 @@ const Mockup = screen.type === 'mockup' ? mockups[screen.name] : null;
     border-radius: 22px 22px 0 0;
     overflow: hidden;
     background: #ffffff;
-    transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+    transition: transform 300ms var(--ease-out);
+  }
+  /* 목업 애니메이션 제어. 목업마다 키프레임이 달라도 여기 한 곳에서 멈추고 끈다 */
+  .cover[data-paused] .screen :global(*),
+  .cover[data-paused] .screen :global(*::before),
+  .cover[data-paused] .screen :global(*::after) {
+    animation-play-state: paused !important;
   }
   .size-3 .screen {
     width: 380px;
@@ -134,5 +160,10 @@ const Mockup = screen.type === 'mockup' ? mockups[screen.name] : null;
 
   @media (prefers-reduced-motion: reduce) {
     .screen { transition: none; }
+    .screen :global(*),
+    .screen :global(*::before),
+    .screen :global(*::after) {
+      animation: none !important;
+    }
   }
 </style>

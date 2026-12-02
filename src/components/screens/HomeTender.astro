@@ -1,10 +1,18 @@
 ---
 // HomeTender 손님 메뉴: app/party/[token]/page.tsx, components/guest/CocktailCard.tsx. 칵테일은 cocktails.csv
-const menu = [
-  { name: '김렛', abv: '22%', tags: ['진', '라임'] },
-  { name: '네그로니', abv: '29%', tags: ['진', '캄파리', '오렌지'] },
-  { name: '다이키리', abv: '22%', tags: ['화이트 럼', '라임'] },
+// 썸네일 자리(실제 앱은 칵테일 사진)에 레시피대로 잔을 그린다.
+//   김렛·다이키리: 쉐이킹 후 칵테일잔, 라임 휠·라임 슬라이스 / 네그로니: 온더락잔, 오렌지 껍질
+// 반복(9초): 메뉴가 차례로 눌리고(주문) 그 잔이 칵테일 색으로 채워진다. 기본 스타일(정지 화면)은 세 잔이 다 찬 장면이다.
+type Glass = 'cocktail' | 'rocks';
+type Garnish = 'lime-wheel' | 'lime-slice' | 'orange-peel';
+const menu: { name: string; abv: string; tags: string[]; glass: Glass; drink: string; garnish: Garnish }[] = [
+  { name: '김렛', abv: '22%', tags: ['진', '라임'], glass: 'cocktail', drink: '#D9E5A6', garnish: 'lime-wheel' },
+  { name: '네그로니', abv: '29%', tags: ['진', '캄파리', '오렌지'], glass: 'rocks', drink: '#B3261E', garnish: 'orange-peel' },
+  { name: '다이키리', abv: '22%', tags: ['화이트 럼', '라임'], glass: 'cocktail', drink: '#EDEFD3', garnish: 'lime-slice' },
 ];
+const GLASS = 'rgba(255, 255, 255, 0.7)';
+const LIME = '#8DC63F';
+const LIME_FLESH = '#D6EE8C';
 ---
 <div class="m">
   <div class="head">
@@ -14,7 +22,38 @@ const menu = [
   <ul class="list">
     {menu.map((c) => (
       <li class="item">
-        <span class="thumb" aria-hidden="true">{c.name.slice(0, 1)}</span>
+        <span class="thumb">
+          <svg class={c.glass} viewBox="0 0 44 52" width="44" height="52">
+            {c.glass === 'cocktail' ? (
+              <>
+                <g class="drink"><polygon points="10.4,15 33.6,15 22,29" fill={c.drink} /></g>
+                <path d="M8 12 H36" stroke="rgba(255, 255, 255, 0.3)" stroke-width="1" />
+                <path d="M8 12 L22 30 L36 12 M22 30 V42.5 M15.5 42.5 H28.5" fill="none" stroke={GLASS} stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+              </>
+            ) : (
+              <>
+                <g class="drink"><polygon points="12.1,22 31.9,22 30.8,39.5 13.2,39.5" fill={c.drink} /></g>
+                <rect x="15.5" y="26.5" width="11" height="11" rx="2" fill="rgba(255, 255, 255, 0.22)" stroke="rgba(255, 255, 255, 0.5)" stroke-width="1" />
+                <path d="M11 17 L12.6 41.5 Q12.7 43 14.2 43 H29.8 Q31.3 43 31.4 41.5 L33 17 M12.75 39.75 H31.25" fill="none" stroke={GLASS} stroke-width="1.5" stroke-linejoin="round" />
+              </>
+            )}
+            {c.garnish === 'lime-wheel' && (
+              <>
+                <circle cx="34.5" cy="12" r="4.2" fill={LIME} />
+                <circle cx="34.5" cy="12" r="2.8" fill={LIME_FLESH} />
+              </>
+            )}
+            {c.garnish === 'lime-slice' && (
+              <>
+                <path d="M30 12 A4.8 4.8 0 0 1 39.6 12 Z" fill={LIME} />
+                <path d="M31.4 12 A3.4 3.4 0 0 1 38.2 12 Z" fill={LIME_FLESH} />
+              </>
+            )}
+            {c.garnish === 'orange-peel' && (
+              <rect x="27" y="13.5" width="10" height="3.6" rx="1.8" fill="#F28C28" transform="rotate(-28 32 15.3)" />
+            )}
+          </svg>
+        </span>
         <span class="body">
           <span class="row">
             <span class="name">{c.name}</span>
@@ -44,6 +83,7 @@ const menu = [
   .sub { font-size: 12px; color: #9ca3af; }
   .list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
   .item {
+    position: relative;
     display: flex;
     gap: 12px;
     padding: 10px;
@@ -51,20 +91,28 @@ const menu = [
     background: rgba(30, 41, 59, 0.7);
     border: 1px solid rgba(255, 255, 255, 0.06);
   }
+  /* 눌렀을 때의 강조(실제 앱의 hover: bg-primary/5). 평소에는 안 보인다 */
+  .item::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    background: rgba(244, 63, 94, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.55);
+    opacity: 0;
+    pointer-events: none;
+  }
   .thumb {
+    position: relative;
     width: 44px;
     height: 52px;
     border-radius: 10px;
     flex-shrink: 0;
+    overflow: hidden;
     background: linear-gradient(to top right, rgba(244, 63, 94, 0.4), rgba(168, 85, 247, 0.4));
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    font-weight: 700;
-    color: rgba(255, 255, 255, 0.5);
   }
-  .body { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+  .thumb svg { display: block; }
+  .body { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .name { font-size: 15px; font-weight: 700; }
   .abv {
@@ -77,4 +125,54 @@ const menu = [
     border: 1px solid rgba(56, 189, 248, 0.3);
   }
   .tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 11px; font-weight: 600; color: #f43f5e; }
+
+  /* 잔 채우기: 바닥에서 키운다. 칵테일잔(V)은 수위가 오를수록 액면도 넓어지므로 가로·세로를 같이,
+     온더락잔은 세로만 키운다(--grow-x). 키프레임은 메뉴 순서대로 시점만 다르다 */
+  .drink {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+  }
+  .cocktail .drink { --grow-x: 1; }
+  .rocks .drink { --grow-x: 0; }
+
+  /* 9초 루프. 1% = 90ms. 주문은 0.5s · 2.6s · 4.7s에 들어오고, 잔은 1.2초 동안 찬다.
+     8.1s부터 세 잔이 같이 300ms 동안 비워지고 처음으로 돌아간다 */
+  .item:nth-child(1)::before { animation: ht-pick-1 9s ease infinite both; }
+  .item:nth-child(2)::before { animation: ht-pick-2 9s ease infinite both; }
+  .item:nth-child(3)::before { animation: ht-pick-3 9s ease infinite both; }
+  /* 붓는 동안 수위는 처음에 빠르게 오르다 차오를수록 느려진다(ease-out) */
+  .item:nth-child(1) .drink { animation: ht-fill-1 9s cubic-bezier(0.33, 1, 0.68, 1) infinite both; }
+  .item:nth-child(2) .drink { animation: ht-fill-2 9s cubic-bezier(0.33, 1, 0.68, 1) infinite both; }
+  .item:nth-child(3) .drink { animation: ht-fill-3 9s cubic-bezier(0.33, 1, 0.68, 1) infinite both; }
+
+  @keyframes ht-pick-1 {
+    0%, 5.6% { opacity: 0; }
+    7.8%, 22.2% { opacity: 1; }
+    25.6%, 100% { opacity: 0; }
+  }
+  @keyframes ht-pick-2 {
+    0%, 28.9% { opacity: 0; }
+    31.1%, 45.6% { opacity: 1; }
+    48.9%, 100% { opacity: 0; }
+  }
+  @keyframes ht-pick-3 {
+    0%, 52.2% { opacity: 0; }
+    54.4%, 68.9% { opacity: 1; }
+    72.2%, 100% { opacity: 0; }
+  }
+  @keyframes ht-fill-1 {
+    0%, 8.3% { scale: calc(1 - var(--grow-x)) 0; opacity: 1; }
+    21.7%, 90% { scale: 1 1; opacity: 1; }
+    93.3%, 100% { scale: 1 1; opacity: 0; }
+  }
+  @keyframes ht-fill-2 {
+    0%, 31.7% { scale: calc(1 - var(--grow-x)) 0; opacity: 1; }
+    45%, 90% { scale: 1 1; opacity: 1; }
+    93.3%, 100% { scale: 1 1; opacity: 0; }
+  }
+  @keyframes ht-fill-3 {
+    0%, 55% { scale: calc(1 - var(--grow-x)) 0; opacity: 1; }
+    68.3%, 90% { scale: 1 1; opacity: 1; }
+    93.3%, 100% { scale: 1 1; opacity: 0; }
+  }
 </style>

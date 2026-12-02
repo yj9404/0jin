@@ -1,5 +1,11 @@
 ---
 // 연봉체크 홈: frontend/src/pages/HomePage.tsx, styles/tokens.css
+// 반복(7초): "내 연봉은 어디쯤일까요?" 카드의 점들이 차례로 채워지고, 내 자리(파란 점)가 켜진다.
+// 기본 스타일(정지 화면)은 다 채워진 장면이다.
+const DOTS = 14;
+const ME = 9;
+// 점마다 늦게 시작하되 간격은 점점 짧게(√), 전체 260ms 안에서 끝난다
+const delay = (i: number) => Math.round(260 * Math.sqrt(i / (DOTS - 1)));
 ---
 <div class="m">
   <span class="title">궁금한 회사의 연봉과<br />퇴사율을 찾아보세요</span>
@@ -10,7 +16,9 @@
   <div class="card">
     <span class="card-title">내 연봉은 어디쯤일까요?</span>
     <span class="dots" aria-hidden="true">
-      {Array.from({ length: 14 }, (_, i) => <i class:list={{ me: i === 9 }}></i>)}
+      {Array.from({ length: DOTS }, (_, i) => (
+        <i class:list={{ me: i === ME }} style={`animation-delay: ${delay(i)}ms`}></i>
+      ))}
     </span>
   </div>
 </div>
@@ -63,5 +71,37 @@
   .card-title { font-size: 15px; font-weight: 600; }
   .dots { display: flex; flex-wrap: wrap; gap: 6px; }
   .dots i { width: 10px; height: 10px; border-radius: 50%; background: #bfc5ce; }
-  .dots .me { background: #3459d6; }
+  /* 내 자리: 회색 점 위에 파란 점(::after)과 퍼지는 고리(::before)를 겹친다 */
+  .dots .me { position: relative; }
+  .dots .me::before,
+  .dots .me::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+  .dots .me::after { background: #3459d6; }
+  .dots .me::before { background: rgba(52, 89, 214, 0.35); opacity: 0; }
+
+  /* 7초 루프. 1% = 70ms. 점 하나가 들어오는 데 350ms */
+  .dots i { animation: sc-dot 7s var(--ease-out) infinite both; }
+  .dots .me::after { animation: sc-me 7s var(--ease-out) infinite both; }
+  .dots .me::before { animation: sc-ring 7s var(--ease-out) infinite both; }
+
+  @keyframes sc-dot {
+    0%, 6% { opacity: 0; transform: translateY(6px) scale(0.8); }
+    11%, 90% { opacity: 1; transform: none; }
+    94%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes sc-me {
+    0%, 22% { opacity: 0; transform: scale(0.6); }
+    26% { opacity: 1; transform: scale(1.3); }
+    30%, 90% { opacity: 1; transform: none; }
+    94%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes sc-ring {
+    0%, 24% { opacity: 0; transform: none; }
+    26% { opacity: 1; transform: none; }
+    40%, 100% { opacity: 0; transform: scale(2.6); }
+  }
 </style>
