@@ -19,12 +19,12 @@ export const layout: LayoutSection[] = [
       ],
       [
         { slug: 'recall-check', span: 1 },
-        { slug: 'salary-check', span: 1 },
-        { slug: 'quiz', span: 1 },
+        { slug: 'terrarium', span: 2 },
       ],
       [
+        { slug: 'salary-check', span: 1 },
+        { slug: 'quiz', span: 1 },
         { slug: 'home-tender', span: 1 },
-        { slug: 'terrarium', span: 2 },
       ],
     ],
   },
