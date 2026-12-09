@@ -1,0 +1,199 @@
+---
+// Glass Terrarium 메인 화면: index.html, src/style.css(하늘·글자색), src/render/scene.ts(유리 상자·받침),
+// src/render/textures.ts(흙·이끼 도트), src/render/water.ts(물), src/render/voxels.ts(빗방울)
+// 실제 앱은 Three.js 복셀이라 여기서는 같은 색으로 아이소메트릭 상자를 SVG로 그린다.
+// 반복(7초): 유리 천장에 맺힌 물방울이 떨어져 웅덩이에 닿고 물결이 퍼진다(sim/rules/water.ts의 결로 비).
+// 기본 스타일(정지 화면)은 물방울이 천장에 맺혀 있는 장면이다.
+
+// 아이소메트릭 좌표: 가로 반폭 80, 세로 반폭 40, 상자 높이 96
+const top = (y: number) => `100,${y} 180,${y + 40} 100,${y + 80} 20,${y + 40}`;
+const G = 22; // 유리 윗면 y
+const S = 78; // 흙 윗면 y
+const B = 118; // 바닥 윗면 기준 y (상자 아래 모서리 = B + 40·80)
+// 떨어질 물방울: x, 천장 y, 웅덩이 y, 시작 지연(ms)
+const DROPS = [
+  { x: 104, y: G + 44, to: S + 44, delay: 0 },
+  { x: 122, y: G + 48, to: S + 50, delay: 1900 },
+  { x: 90, y: G + 52, to: S + 52, delay: 3600 },
+];
+// 풀(GRASS) 포기: x, 흙 위 y, 높이
+const GRASS = [
+  [52, S + 38, 12], [58, S + 42, 9], [64, S + 36, 14], [140, S + 36, 11], [146, S + 40, 15],
+  [152, S + 34, 9], [80, S + 62, 10], [86, S + 66, 13], [158, S + 54, 10],
+] as const;
+---
+<div class="m">
+  <header class="clock">
+    <span class="name">Glass Terrarium</span>
+    <span class="day"><b>Day 12</b><span class="sub">· Morning</span></span>
+  </header>
+
+  <svg class="box" viewBox="0 0 200 220" aria-hidden="true">
+    <defs>
+      <!-- 도트 텍스처: 흙(textures.ts soilPx)·이끼(mossPx)의 밝고 어두운 픽셀 -->
+      <pattern id="tr-soil" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" fill="#513b2c" />
+        <rect x="0" y="0" width="2" height="2" fill="#473427" />
+        <rect x="4" y="2" width="2" height="2" fill="#5a4334" />
+        <rect x="2" y="6" width="2" height="2" fill="#3e2d22" />
+        <rect x="6" y="4" width="2" height="2" fill="#807a71" opacity="0.5" />
+      </pattern>
+      <pattern id="tr-moss" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" fill="#4e8a2e" />
+        <rect x="2" y="0" width="2" height="2" fill="#437a29" />
+        <rect x="6" y="2" width="2" height="2" fill="#70a840" />
+        <rect x="0" y="4" width="2" height="2" fill="#3e7326" />
+        <rect x="4" y="6" width="2" height="2" fill="#518d30" />
+      </pattern>
+    </defs>
+
+    <!-- 받침(scene.ts BASE #4a3627) -->
+    <polygon points={`12,${B + 44} 100,${B + 88} 100,${B + 96} 12,${B + 52}`} fill="#4a3627" />
+    <polygon points={`100,${B + 88} 188,${B + 44} 188,${B + 52} 100,${B + 96}`} fill="#3a2a1e" />
+    <polygon points={`100,${B} 188,${B + 44} 100,${B + 88} 12,${B + 44}`} fill="#5b4331" />
+
+    <!-- 유리 뒷면 모서리 -->
+    <g class="edge back">
+      <polyline points={`20,${G + 40} 100,${G} 180,${G + 40}`} />
+      <line x1="100" y1={G} x2="100" y2={B + 0} />
+    </g>
+
+    <!-- 흙 덩어리: 옆면 흙, 윗면 이끼 -->
+    <polygon points={`20,${S + 40} 100,${S + 80} 100,${B + 82} 20,${B + 42}`} fill="url(#tr-soil)" />
+    <polygon points={`100,${S + 80} 180,${S + 40} 180,${B + 42} 100,${B + 82}`} fill="url(#tr-soil)" />
+    <polygon points={`100,${S + 80} 180,${S + 40} 180,${B + 42} 100,${B + 82}`} fill="#000" opacity="0.18" />
+    <polygon points={top(S)} fill="url(#tr-moss)" />
+
+    <!-- 웅덩이(water.ts: 가장자리 SHALLOW #8fd6ea, 가운데 DEEP #215c98) -->
+    <polygon points={`108,${S + 34} 140,${S + 50} 108,${S + 66} 76,${S + 50}`} fill="#8fd6ea" opacity="0.85" />
+    <polygon points={`108,${S + 40} 128,${S + 50} 108,${S + 60} 88,${S + 50}`} fill="#215c98" opacity="0.8" />
+    {DROPS.map((d) => (
+      <ellipse class="ripple" cx={d.x} cy={d.to} rx="7" ry="3.5" style={`animation-delay: ${d.delay}ms`} />
+    ))}
+
+    <!-- 풀과 버섯 -->
+    {GRASS.map(([x, y, h]) => (
+      <>
+        <rect x={x} y={y - h} width="3" height={h} fill="#5d9a35" />
+        <rect x={x + 3} y={y - h + 3} width="2" height={h - 3} fill="#3f7326" />
+      </>
+    ))}
+    <rect x="128" y={S + 58} width="3" height="6" fill="#efe6d4" />
+    <rect x="124" y={S + 54} width="11" height="5" fill="#b8553a" />
+    <rect x="127" y={S + 53} width="2" height="2" fill="#f4ede0" />
+
+    <!-- 결로 물방울(voxels.ts 빗방울 #9ccff0) -->
+    {DROPS.map((d) => (
+      <rect
+        class="drop"
+        x={d.x - 1.5}
+        y={d.y}
+        width="3"
+        height="4"
+        style={`--fall: ${d.to - d.y - 4}px; animation-delay: ${d.delay}ms`}
+      />
+    ))}
+
+    <!-- 유리 면과 앞쪽 모서리(scene.ts 유리 #cfe8ee, 모서리 #7f9a9f) -->
+    <polygon points={`20,${G + 40} 100,${G + 80} 100,${B + 82} 20,${B + 42}`} fill="#cfe8ee" opacity="0.16" />
+    <polygon points={`100,${G + 80} 180,${G + 40} 180,${B + 42} 100,${B + 82}`} fill="#cfe8ee" opacity="0.1" />
+    <g class="edge">
+      <polygon points={top(G)} fill="#cfe8ee" fill-opacity="0.12" />
+      <line x1="20" y1={G + 40} x2="20" y2={B + 42} />
+      <line x1="180" y1={G + 40} x2="180" y2={B + 42} />
+      <line x1="100" y1={G + 80} x2="100" y2={B + 82} />
+      <polyline points={`20,${B + 42} 100,${B + 82} 180,${B + 42}`} />
+    </g>
+  </svg>
+
+  <nav class="dock">
+    <i class="play"></i>
+    <span class="seg"><b>1×</b><span>3×</span><span>6×</span></span>
+  </nav>
+</div>
+
+<style>
+  .m {
+    position: relative;
+    height: 100%;
+    box-sizing: border-box;
+    padding: 18px 18px 14px;
+    background: radial-gradient(ellipse 80% 60% at 50% 46%, #eef2ea, #c7d3c6);
+    color: #1f2a1e;
+    font-family: 'Gowun Batang', 'Noto Serif KR', serif;
+    display: flex;
+    flex-direction: column;
+  }
+  .clock { display: grid; gap: 1px; }
+  .name { font-size: 10px; letter-spacing: 0.08em; color: #56624f; }
+  .day { display: flex; align-items: baseline; gap: 5px; }
+  .day b { font-size: 21px; line-height: 1.1; }
+  .day .sub { font-size: 11px; color: #56624f; }
+
+  .box {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    margin: 4px 0;
+  }
+  .edge line,
+  .edge polyline,
+  .edge polygon { stroke: #7f9a9f; stroke-opacity: 0.75; stroke-width: 0.8; fill-rule: nonzero; }
+  .edge polyline,
+  .edge line { fill: none; }
+  .edge.back * { stroke-opacity: 0.4; }
+
+  .drop { fill: #9ccff0; }
+  .ripple { fill: none; stroke: #e6f7fb; stroke-width: 0.8; opacity: 0; }
+
+  .dock {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    background: rgb(250 252 247 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.7);
+    box-shadow: 0 6px 18px rgb(30 50 30 / 0.14);
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+  }
+  /* 일시정지 아이콘(두 줄) */
+  .play {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background:
+      linear-gradient(#1f2a1e, #1f2a1e) 9px 8px / 3px 10px no-repeat,
+      linear-gradient(#1f2a1e, #1f2a1e) 14px 8px / 3px 10px no-repeat;
+  }
+  .seg { display: flex; gap: 2px; }
+  .seg > * { padding: 5px 9px; border-radius: 999px; color: #56624f; font-weight: 400; }
+  .seg b { background: #4f8a2e; color: #f4f8ef; }
+
+  /* 7초 루프(물방울마다 지연이 달라 차례로 떨어진다). 1% = 70ms */
+  .drop {
+    transform-box: fill-box;
+    transform-origin: center top;
+    animation: tr-drop 7s ease-in infinite both;
+  }
+  .ripple {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: tr-ripple 7s var(--ease-out) infinite both;
+  }
+  @keyframes tr-drop {
+    0% { transform: scale(0.4); opacity: 0.6; }
+    14% { transform: scale(1); opacity: 1; }
+    20% { transform: translateY(0); opacity: 1; }
+    27% { transform: translateY(var(--fall)); opacity: 1; }
+    28%, 34% { transform: translateY(var(--fall)); opacity: 0; }
+    40%, 100% { transform: scale(1); opacity: 1; }
+  }
+  @keyframes tr-ripple {
+    0%, 27% { transform: scale(0.3); opacity: 0; }
+    29% { transform: scale(0.5); opacity: 0.9; }
+    42%, 100% { transform: scale(1.6); opacity: 0; }
+  }
+</style>

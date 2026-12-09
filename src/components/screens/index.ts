@@ -13,6 +13,7 @@ import TwoDegrees from './TwoDegrees.astro';
 import KoreanTripPlanner from './KoreanTripPlanner.astro';
 import Sulgyeol from './Sulgyeol.astro';
 import Babbot from './Babbot.astro';
+import Terrarium from './Terrarium.astro';
 
 export const mockups = {
   'tell-you-later': TellYouLater,
@@ -25,6 +26,7 @@ export const mockups = {
   'korean-trip-planner': KoreanTripPlanner,
   sulgyeol: Sulgyeol,
   babbot: Babbot,
+  terrarium: Terrarium,
 } as const;
 
 export type MockupName = keyof typeof mockups;

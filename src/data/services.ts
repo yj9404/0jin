@@ -7,7 +7,7 @@
  *   wip      — 주소는 숨기고 "작업 중" 표시. 커버 애니메이션은 live와 같다
  *   archived — 커버를 흑백 정지 화면으로, 주소는 숨김
  * 카드는 status와 상관없이 상세 페이지로 간다. 상세 페이지 버튼은 live면 전부, 아니면 GitHub만.
- * 비공개 저장소는 links에 github를 넣지 않는다(버튼을 숨긴다).
+ * GitHub 저장소가 비공개면 private: true. GitHub 링크는 links에 남겨 두되 화면 어디에도 보이지 않는다.
  * 주소는 status와 상관없이 links에 남겨 둔다. 출시하면 status만 'live'로 바꾸면 된다.
  */
 import type { ImageMetadata } from 'astro';
@@ -39,6 +39,8 @@ export type Service = {
   /** archived에서 메타 줄에 "since – until"로 보인다 */
   until?: string;
   status: ServiceStatus;
+  /** GitHub 저장소가 비공개면 true. 방문자에게 404가 뜨므로 GitHub 링크를 숨긴다(src/lib/card.ts) */
+  private?: boolean;
   links: ServiceLink[];
   /** 카드 커버 배경색 */
   color: string;
@@ -109,6 +111,7 @@ export const services: Service[] = [
     category: 'Toss Mini App',
     since: '2026.10',
     status: 'live',
+    private: true,
     links: [
       { kind: 'toss', href: 'https://tossminiapp.com/s/bYVSn4Lm' },
       { kind: 'github', href: 'https://github.com/yj9404/toss-salary-check' },
@@ -124,6 +127,7 @@ export const services: Service[] = [
     category: 'Web',
     since: '2026.10',
     status: 'live',
+    private: true,
     links: [
       { kind: 'site', href: 'https://quiz.0jin.app' },
       { kind: 'github', href: 'https://github.com/yj9404/quiz' },
@@ -149,6 +153,23 @@ export const services: Service[] = [
     screen: { type: 'mockup', name: 'home-tender' },
   },
   {
+    slug: 'terrarium',
+    name: 'Glass Terrarium',
+    tagline: '유리 상자 속 물·식물·벌레가 정해진 규칙대로 살아가는 복셀 테라리움.',
+    category: 'Web',
+    since: '2026.12',
+    status: 'live',
+    private: true,
+    links: [
+      // [TODO: 배포 주소] 저장소 README에는 "terrarium.0jin.app" 같은 0jin.app 서브도메인이 예시로만 있다
+      { kind: 'github', href: 'https://github.com/yj9404/terrarium' },
+    ],
+    // Glass Terrarium --moss(이끼)
+    color: '#4F8A2E',
+    coverTitle: '유리 생태계',
+    screen: { type: 'mockup', name: 'terrarium' },
+  },
+  {
     slug: 'sulgyeol',
     name: '술결',
     tagline: '마신 술을 기록하면 내 취향을 문장으로 정리해 주는 시음 기록 웹앱.',
@@ -156,9 +177,10 @@ export const services: Service[] = [
     // 저장소 첫 커밋. 앞서 만든 1인용 위스키 기록 앱(WhiskyLog, 2026.11)에서 발전했다
     since: '2026.12',
     status: 'wip',
+    private: true,
     links: [
       { kind: 'site', href: 'https://sulgyeol.0jin.app' },
-      // GitHub 저장소(yj9404/sulgyeol)는 비공개라 넣지 않는다
+      { kind: 'github', href: 'https://github.com/yj9404/sulgyeol' },
     ],
     // 술결 --accent
     color: '#C9472F',
@@ -167,7 +189,7 @@ export const services: Service[] = [
   {
     slug: 'babbot',
     name: '밥벗',
-    tagline: '매일 오전 10시 30분, 등록된 식당 중 세 곳을 무작위로 추천하는 Slack 봇.',
+    tagline: '이웃 회사들과 사무실 근처 맛집을 함께 모으고, 매일 점심 세 곳을 Slack으로 추천받는 서비스.',
     category: 'Web',
     since: '2026.08',
     status: 'wip',

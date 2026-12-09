@@ -13,15 +13,18 @@ export type LayoutSection = { title?: string; rows: LayoutRow[] };
 export const layout: LayoutSection[] = [
   {
     rows: [
-      [{ slug: 'tell-you-later', span: 3 }],
       [
+        { slug: 'tell-you-later', span: 2 },
         { slug: 'fomobot', span: 1 },
-        { slug: 'recall-check', span: 1 },
-        { slug: 'salary-check', span: 1 },
       ],
       [
+        { slug: 'recall-check', span: 1 },
+        { slug: 'salary-check', span: 1 },
         { slug: 'quiz', span: 1 },
-        { slug: 'home-tender', span: 2 },
+      ],
+      [
+        { slug: 'home-tender', span: 1 },
+        { slug: 'terrarium', span: 2 },
       ],
     ],
   },

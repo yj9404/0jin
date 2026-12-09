@@ -24,11 +24,13 @@ export function periodText(service: Service): string {
 
 /**
  * 화면에 보여 줄 외부 링크. 주소를 보여 줄지는 오직 여기서 정한다.
- * live는 전부, wip·archived는 GitHub만. 순서는 site → toss → github.
+ * live는 전부, wip·archived는 GitHub만. 비공개 저장소(private)의 GitHub는 어디에도 보이지 않는다.
+ * 순서는 site → toss → github.
  */
 export function visibleLinks(service: Service): CardLink[] {
   return service.links
     .filter((l) => service.status === 'live' || l.kind === 'github')
+    .filter((l) => !(service.private && l.kind === 'github'))
     .sort((a, b) => KIND_ORDER.indexOf(a.kind) - KIND_ORDER.indexOf(b.kind))
     .map((l) => ({ kind: l.kind, href: l.href, label: linkLabel(l) }));
 }
