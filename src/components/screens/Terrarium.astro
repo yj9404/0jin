@@ -1,9 +1,10 @@
 ---
-// Glass Terrarium 메인 화면: index.html, src/style.css(하늘·글자색), src/render/scene.ts(유리 상자·받침),
+// Terrarium 메인 화면(앱 화면 제목은 "Glass Terrarium"): index.html, src/style.css(하늘·글자색), src/render/scene.ts(유리 상자·받침),
 // src/render/textures.ts(흙·이끼 도트), src/render/water.ts(물), src/render/voxels.ts(빗방울)
 // 실제 앱은 Three.js 복셀이라 여기서는 같은 색으로 아이소메트릭 상자를 SVG로 그린다.
-// 반복(7초): 유리 천장에 맺힌 물방울이 떨어져 웅덩이에 닿고 물결이 퍼진다(sim/rules/water.ts의 결로 비).
-// 기본 스타일(정지 화면)은 물방울이 천장에 맺혀 있는 장면이다.
+// 반복(7초): 유리 천장에 물방울이 맺혔다가 떨어져 웅덩이에서 사라지고 물결이 퍼진다(sim/rules/water.ts의 결로 비).
+//   사라진 물방울은 천장에서 새로 맺힌다(되돌아 올라가지 않는다). 그동안 쥐며느리 몇 마리가 이끼 위를 오간다.
+// 기본 스타일(정지 화면)은 물방울이 천장에 맺혀 있고 쥐며느리가 출발점에 있는 장면이다.
 
 // 아이소메트릭 좌표: 가로 반폭 80, 세로 반폭 40, 상자 높이 96
 const top = (y: number) => `100,${y} 180,${y + 40} 100,${y + 80} 20,${y + 40}`;
@@ -21,6 +22,13 @@ const GRASS = [
   [52, S + 38, 12], [58, S + 42, 9], [64, S + 36, 14], [140, S + 36, 11], [146, S + 40, 15],
   [152, S + 34, 9], [80, S + 62, 10], [86, S + 66, 13], [158, S + 54, 10],
 ] as const;
+// 쥐며느리(models.ts bugBody: 청흑색 몸 + 밝은 등 마루): 출발점 x, y, 아이소메트릭 방향으로 오갈 거리, 주기(초), 지연(초)
+const BUGS = [
+  { x: 44, y: S + 40, dx: 16, dy: 8, dur: 6, delay: 0 },
+  { x: 152, y: S + 34, dx: -14, dy: 7, dur: 7, delay: -2 },
+  { x: 68, y: S + 58, dx: 18, dy: 9, dur: 5.5, delay: -3.5 },
+  { x: 132, y: S + 64, dx: 12, dy: -6, dur: 6.5, delay: -1 },
+];
 ---
 <div class="m">
   <header class="clock">
@@ -81,6 +89,14 @@ const GRASS = [
     <rect x="128" y={S + 58} width="3" height="6" fill="#efe6d4" />
     <rect x="124" y={S + 54} width="11" height="5" fill="#b8553a" />
     <rect x="127" y={S + 53} width="2" height="2" fill="#f4ede0" />
+
+    <!-- 쥐며느리 -->
+    {BUGS.map((b) => (
+      <g class="bug" style={`--dx: ${b.dx}px; --dy: ${b.dy}px; animation-duration: ${b.dur}s; animation-delay: ${b.delay}s`}>
+        <rect x={b.x - 2} y={b.y - 1.5} width="4" height="3" fill="#262d40" />
+        <rect x={b.x - 1} y={b.y - 1.5} width="2" height="1" fill="#8196c0" />
+      </g>
+    ))}
 
     <!-- 결로 물방울(voxels.ts 빗방울 #9ccff0) -->
     {DROPS.map((d) => (
@@ -176,24 +192,31 @@ const GRASS = [
   .drop {
     transform-box: fill-box;
     transform-origin: center top;
-    animation: tr-drop 7s ease-in infinite both;
+    animation: tr-drop 7s ease-out infinite both;
   }
   .ripple {
     transform-box: fill-box;
     transform-origin: center;
     animation: tr-ripple 7s var(--ease-out) infinite both;
   }
+  /* 맺힘(0~12%) → 매달림 → 떨어짐(55~63%) → 웅덩이에서 사라짐. 사라진 채로 처음으로 돌아가 천장에서 다시 맺힌다 */
   @keyframes tr-drop {
-    0% { transform: scale(0.4); opacity: 0.6; }
-    14% { transform: scale(1); opacity: 1; }
-    20% { transform: translateY(0); opacity: 1; }
-    27% { transform: translateY(var(--fall)); opacity: 1; }
-    28%, 34% { transform: translateY(var(--fall)); opacity: 0; }
-    40%, 100% { transform: scale(1); opacity: 1; }
+    0% { transform: scale(0.4); opacity: 0; }
+    12% { transform: scale(1); opacity: 1; }
+    55% { transform: translateY(0); opacity: 1; animation-timing-function: ease-in; }
+    63% { transform: translateY(var(--fall)); opacity: 1; }
+    64%, 100% { transform: translateY(var(--fall)); opacity: 0; }
   }
   @keyframes tr-ripple {
-    0%, 27% { transform: scale(0.3); opacity: 0; }
-    29% { transform: scale(0.5); opacity: 0.9; }
-    42%, 100% { transform: scale(1.6); opacity: 0; }
+    0%, 63% { transform: scale(0.3); opacity: 0; }
+    65% { transform: scale(0.5); opacity: 0.9; }
+    80%, 100% { transform: scale(1.6); opacity: 0; }
+  }
+  /* 쥐며느리: 이끼 위를 갔다가 잠깐 멈추고 돌아온다 */
+  .bug { animation: tr-bug 6s linear infinite both; }
+  @keyframes tr-bug {
+    0%, 8% { transform: translate(0, 0); }
+    46%, 54% { transform: translate(var(--dx), var(--dy)); }
+    92%, 100% { transform: translate(0, 0); }
   }
 </style>

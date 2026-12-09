@@ -154,19 +154,17 @@ export const services: Service[] = [
   },
   {
     slug: 'terrarium',
-    name: 'Glass Terrarium',
+    name: 'Terrarium',
     tagline: '유리 상자 속 물·식물·벌레가 정해진 규칙대로 살아가는 복셀 테라리움.',
     category: 'Web',
     since: '2026.12',
     status: 'live',
-    private: true,
     links: [
-      // [TODO: 배포 주소] 저장소 README에는 "terrarium.0jin.app" 같은 0jin.app 서브도메인이 예시로만 있다
+      { kind: 'site', href: 'https://terrarium.0jin.app' },
       { kind: 'github', href: 'https://github.com/yj9404/terrarium' },
     ],
-    // Glass Terrarium --moss(이끼)
+    // Terrarium --moss(이끼)
     color: '#4F8A2E',
-    coverTitle: '유리 생태계',
     screen: { type: 'mockup', name: 'terrarium' },
   },
   {
