@@ -4,8 +4,10 @@
  *
  * status에 따라 화면에 보이는 것이 달라진다 (src/lib/card.ts):
  *   live     — 서비스 주소를 보여 주고, 카드는 첫 번째 서비스 주소로 이동
- *   wip      — 주소는 숨기고 "만드는 중" 표시. GitHub가 있으면 카드는 GitHub로
- *   archived — 커버를 흑백으로, 주소는 숨김. 카드는 GitHub로
+ *   wip      — 주소는 숨기고 "작업 중" 표시. 커버 애니메이션은 live와 같다
+ *   archived — 커버를 흑백 정지 화면으로, 주소는 숨김
+ * 카드는 status와 상관없이 상세 페이지로 간다. 상세 페이지 버튼은 live면 전부, 아니면 GitHub만.
+ * 비공개 저장소는 links에 github를 넣지 않는다(버튼을 숨긴다).
  * 주소는 status와 상관없이 links에 남겨 둔다. 출시하면 status만 'live'로 바꾸면 된다.
  */
 import type { ImageMetadata } from 'astro';
@@ -145,6 +147,34 @@ export const services: Service[] = [
     // HomeTender --color-primary
     color: '#F43F5E',
     screen: { type: 'mockup', name: 'home-tender' },
+  },
+  {
+    slug: 'sulgyeol',
+    name: '술결',
+    tagline: '마신 술을 기록하면 내 취향을 문장으로 정리해 주는 시음 기록 웹앱.',
+    category: 'Web',
+    // 저장소 첫 커밋. 앞서 만든 1인용 위스키 기록 앱(WhiskyLog, 2026.11)에서 발전했다
+    since: '2026.12',
+    status: 'wip',
+    links: [
+      { kind: 'site', href: 'https://sulgyeol.0jin.app' },
+      // GitHub 저장소(yj9404/sulgyeol)는 비공개라 넣지 않는다
+    ],
+    // 술결 --accent
+    color: '#C9472F',
+    screen: { type: 'mockup', name: 'sulgyeol' },
+  },
+  {
+    slug: 'babbot',
+    name: '밥벗',
+    tagline: '매일 오전 10시 30분, 등록된 식당 중 세 곳을 무작위로 추천하는 Slack 봇.',
+    category: 'Web',
+    since: '2026.08',
+    status: 'wip',
+    links: [{ kind: 'github', href: 'https://github.com/yj9404/babbot' }],
+    // 밥벗 --accent
+    color: '#5A2B46',
+    screen: { type: 'mockup', name: 'babbot' },
   },
   {
     slug: 'two-degrees',

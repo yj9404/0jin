@@ -10,7 +10,7 @@
  *   - 화면 밖에 있는 커버는 멈춘다(아래 스크립트가 data-paused를 붙였다 뗀다).
  *   - 움직임이 꺼져 있으면(<html data-motion="off">: 푸터 토글, 기본값은 OS reduced-motion) 전부 끈다.
  *     목업의 기본 스타일이 루프의 "완료된 장면"이라 그 장면이 정지 화면으로 남는다.
- *   - archived는 움직이지 않는다(흑백 정지 화면). 목업 쪽도 애니메이션이 없다.
+ *   - archived는 움직이지 않는다(흑백 정지 화면). 목업 쪽도 애니메이션이 없다. wip은 live와 같이 움직인다.
  */
 import { Image } from 'astro:assets';
 import type { Service } from '../data/services';
@@ -51,7 +51,7 @@ const animated = Mockup !== null && service.status !== 'archived';
           : <Image src={screen.src} alt={screen.alt} widths={[380, 760]} sizes="380px" />)}
     </div>
   </div>
-  {service.status === 'wip' && <span class="badge">만드는 중</span>}
+  {service.status === 'wip' && <span class="badge"><i class="sign" aria-hidden="true"></i>작업 중</span>}
 </div>
 
 <script>
@@ -132,18 +132,28 @@ const animated = Mockup !== null && service.status !== 'archived';
     display: block;
   }
 
-  /* 만드는 중 표시: 서비스와 상관없이 홈 공통 스타일 */
+  /* 작업 중 표시: 서비스와 상관없이 홈 공통 스타일. 공사 중 줄무늬 표지를 앞에 붙인다 */
   .badge {
     position: absolute;
     top: 16px;
     left: 16px;
-    padding: 6px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px 6px 10px;
     border-radius: 999px;
     background: rgba(17, 17, 17, 0.82);
     color: var(--fg);
     font-family: var(--font-mono);
     font-size: 12px;
     letter-spacing: 0.02em;
+  }
+  .sign {
+    width: 16px;
+    height: 10px;
+    border-radius: 2px;
+    background: repeating-linear-gradient(-45deg, #f5b700 0 3px, #111111 3px 6px);
+    box-shadow: 0 0 0 1px #f5b700;
   }
 
   @media (max-width: 820px) {

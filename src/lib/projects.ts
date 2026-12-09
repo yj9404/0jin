@@ -1,11 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { layout } from '../data/layout';
 import { services, type Service } from '../data/services';
-import { placeCards } from './grid';
+import { placeSections } from './grid';
 
 /** 홈 그리드(layout.ts) 순서. layout에 없는 서비스는 services.ts 순서로 뒤에 붙인다. */
 export function orderedServices(): Service[] {
-  const placed = placeCards(layout, services).map((c) => c.service);
+  const placed = placeSections(layout, services).flatMap((s) => s.cards.map((c) => c.service));
   const rest = services.filter((s) => !placed.includes(s));
   return [...placed, ...rest];
 }

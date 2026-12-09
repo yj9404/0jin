@@ -20,9 +20,10 @@ const links = visibleLinks(service);
     <p class="meta">{metaText(service).join(' · ')}</p>
   </div>
 
-  {(service.status === 'archived' || links.length > 0) && (
+  {(service.status !== 'live' || links.length > 0) && (
     <div class="actions">
-      {service.status === 'archived' && <p class="ended">운영 종료 ({periodText(service)})</p>}
+      {service.status === 'wip' && <p class="note">작업 중인 프로젝트입니다</p>}
+      {service.status === 'archived' && <p class="note">운영 종료 ({periodText(service)})</p>}
       {links.length > 0 && (
         <ul class="links">
           {links.map((l, i) => (
@@ -42,7 +43,7 @@ const links = visibleLinks(service);
   .meta { margin: 4px 0 0; font-family: var(--font-mono); font-size: 13px; color: var(--fg-muted); }
 
   .actions { display: flex; flex-direction: column; gap: 12px; }
-  .ended { margin: 0; font-size: 15px; color: var(--fg-sub); }
+  .note { margin: 0; font-size: 15px; color: var(--fg-sub); }
   .links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .button {
     display: inline-flex;

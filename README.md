@@ -18,7 +18,7 @@ Cloudflare 빌드 환경은 npm 10이라, npm 11로 만든 `package-lock.json`�
 src/
   data/
     services.ts   서비스 정의 (이름·설명·상태·링크·색·카드 화면)
-    layout.ts     그리드 배치 (행 배열, 순서 = 화면 순서)
+    layout.ts     그리드 배치 (섹션 → 행 배열, 순서 = 화면 순서)
     site.ts       이메일·GitHub 등 사이트 공통 정보
   content/projects/<slug>.mdx   서비스 상세 페이지 본문
   content.config.ts             본문 컬렉션 정의
@@ -55,7 +55,14 @@ public/_redirects   /projects → / (301)
 
 ## 서비스 순서 바꾸기
 
-`src/data/layout.ts`에서 행 또는 칸의 순서를 바꿉니다. 배열 순서가 그대로 화면 순서이고, 모바일에서는 위에서 아래로 한 줄씩 쌓입니다.
+`src/data/layout.ts`에서 섹션·행·칸의 순서를 바꿉니다. 배열 순서가 그대로 화면 순서이고, 모바일에서는 위에서 아래로 한 줄씩 쌓입니다.
+
+`layout`은 섹션 배열입니다. 섹션마다 `title`(선택)과 `rows`를 둡니다. 지금은 live(제목 없음) → "작업 중" → "운영 종료" 순서입니다.
+
+```ts
+{ rows: [...] }                                   // 제목 없는 섹션
+{ title: '작업 중', rows: [[{ slug: 'babbot', span: 1 }]] }
+```
 
 ## 칸 배치 바꾸기
 
@@ -68,10 +75,11 @@ public/_redirects   /projects → / (301)
 ```
 
 - span 합이 3보다 작으면 왼쪽부터 채우고 남는 칸은 비워 둡니다.
-- span 합이 3을 넘거나 `services.ts`에 없는 slug를 쓰면 `npm run build`가 실패합니다.
+- 섹션 안 어느 행이든 span 합이 3을 넘거나 `services.ts`에 없는 slug를 쓰면 `npm run build`가 실패합니다.
 
 ## 서비스 추가·상태 바꾸기
 
 - 서비스 추가: `services.ts`에 항목을 넣고 `layout.ts`에 slug를 배치합니다. 필요하면 `src/content/projects/<slug>.mdx`로 본문을 씁니다.
-- `status`는 `live`(주소 표시) · `wip`(“만드는 중” 표시, GitHub 링크) · `archived`(흑백, GitHub 링크) 중 하나입니다. 주소는 `links`에 그대로 두고, 출시하면 `status`만 바꿉니다.
+- `status`는 `live`(주소 표시) · `wip`(“작업 중” 표시, 애니메이션은 live와 같음, GitHub 링크) · `archived`(흑백 정지, GitHub 링크) 중 하나입니다. 주소는 `links`에 그대로 두고, 출시하면 `status`만 바꿉니다.
+- 비공개 저장소는 `links`에 GitHub를 넣지 않습니다.
 - 카드 화면(`screen`)은 목업(`{ type: 'mockup', name }`, `src/components/screens/index.ts`에 등록) 또는 스크린샷(`{ type: 'image', src, alt }`) 중 하나를 씁니다. `src`는 `src/assets`에서 import한 이미지나 `public/` 기준 경로입니다.

@@ -11,6 +11,8 @@ import Quiz from './Quiz.astro';
 import HomeTender from './HomeTender.astro';
 import TwoDegrees from './TwoDegrees.astro';
 import KoreanTripPlanner from './KoreanTripPlanner.astro';
+import Sulgyeol from './Sulgyeol.astro';
+import Babbot from './Babbot.astro';
 
 export const mockups = {
   'tell-you-later': TellYouLater,
@@ -21,6 +23,8 @@ export const mockups = {
   'home-tender': HomeTender,
   'two-degrees': TwoDegrees,
   'korean-trip-planner': KoreanTripPlanner,
+  sulgyeol: Sulgyeol,
+  babbot: Babbot,
 } as const;
 
 export type MockupName = keyof typeof mockups;

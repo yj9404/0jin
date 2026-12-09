@@ -1,17 +1,33 @@
 ---
-/** 서비스 그리드. 무엇을 어디에 둘지는 src/data/layout.ts 에서만 정한다. */
+/** 서비스 그리드. 무엇을 어디에 둘지는 src/data/layout.ts 에서만 정한다. 섹션마다 그리드가 따로 있다. */
 import ServiceCard from '../ServiceCard.astro';
 import { layout } from '../../data/layout';
 import { services } from '../../data/services';
-import { placeCards } from '../../lib/grid';
+import { placeSections } from '../../lib/grid';
 
-const cards = placeCards(layout, services);
+const sections = placeSections(layout, services);
 ---
-<section aria-label="만든 것들" class="grid">
-  {cards.map((c) => <ServiceCard service={c.service} span={c.span} row={c.row} column={c.column} />)}
+<section aria-label="만든 것들" class="sections">
+  {sections.map((s) => (
+    <section class="group" aria-label={s.title}>
+      {s.title && <h2 class="group-title">{s.title}</h2>}
+      <div class="grid">
+        {s.cards.map((c) => <ServiceCard service={c.service} span={c.span} row={c.row} column={c.column} />)}
+      </div>
+    </section>
+  ))}
 </section>
 
 <style>
+  .sections { display: flex; flex-direction: column; gap: 96px; }
+  /* 카드 메타 줄과 같은 글꼴·크기. 작고 조용하게 */
+  .group-title {
+    margin: 0 0 20px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--fg-muted);
+  }
   .grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -19,6 +35,7 @@ const cards = placeCards(layout, services);
     row-gap: 56px;
   }
   @media (max-width: 820px) {
+    .sections { gap: 72px; }
     .grid { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

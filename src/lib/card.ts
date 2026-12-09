@@ -2,7 +2,7 @@ import type { Service, ServiceLink } from '../data/services';
 
 export type CardLink = { kind: ServiceLink['kind']; href: string; label: string };
 
-const STATUS_TEXT = { wip: '만드는 중', archived: '운영 종료' } as const;
+const STATUS_TEXT = { wip: '작업 중', archived: '운영 종료' } as const;
 const KIND_ORDER: ServiceLink['kind'][] = ['site', 'toss', 'github'];
 
 /** 서비스 상세 페이지 경로 */
@@ -33,13 +33,13 @@ export function visibleLinks(service: Service): CardLink[] {
     .map((l) => ({ kind: l.kind, href: l.href, label: linkLabel(l) }));
 }
 
-/** 메타 줄의 텍스트 부분. "Web · 2026.11", "Toss Mini App · 만드는 중", "Web · 2026.03 – 2026.08 · 운영 종료" */
+/** 메타 줄의 텍스트 부분. "Web · 2026.11", "Web · 2026.11 · 작업 중", "Web · 2026.03 – 2026.08 · 운영 종료" */
 export function metaText(service: Service): string[] {
   switch (service.status) {
     case 'live':
       return [service.category, service.since];
     case 'wip':
-      return [service.category, STATUS_TEXT.wip];
+      return [service.category, service.since, STATUS_TEXT.wip];
     case 'archived':
       return [service.category, periodText(service), STATUS_TEXT.archived];
   }

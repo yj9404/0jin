@@ -1,0 +1,74 @@
+---
+// 밥벗 오늘의 추천: app/(main)/today/page.tsx, components/place-card.tsx, app/globals.css
+// 반복(7초): 오전 10시 30분에 뽑힌 세 곳이 차례로 놓인다.
+// 기본 스타일(정지 화면)은 세 곳이 다 놓인 장면이다.
+// 실제 앱 글꼴(Paperlogy·Wanted Sans)은 웹 글꼴로 불러오지 않고 Noto Sans KR로 대신한다.
+const PICKS = [
+  { min: '4분', name: '골목 칼국수', meta: '칼국수 · ★ 4.5' },
+  { min: '7분', name: '정원 백반', meta: '한식 · ★ 4.2' },
+  { min: '9분', name: '소바 하루', meta: '일식 · ★ 4.6' },
+];
+---
+<div class="m">
+  <span class="dateline">12월 9일 수요일 · 오전 10:30 발행</span>
+  <span class="headline">오늘의 점심,<br />세 곳 골랐어요</span>
+  <div class="picks">
+    {PICKS.map((p, i) => (
+      <div class="pick" style={`animation-delay: ${i * 280}ms`}>
+        <span class="min">{p.min}</span>
+        <span class="text">
+          <span class="name">{p.name}</span>
+          <span class="meta">{p.meta}</span>
+        </span>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .m {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 22px 18px;
+    background: #f6f4f3;
+    color: #1a1a1a;
+    font-family: 'Noto Sans KR', -apple-system, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    word-break: keep-all;
+  }
+  .dateline { font-size: 11px; color: #767676; font-variant-numeric: tabular-nums; }
+  .headline { font-size: 21px; font-weight: 700; line-height: 1.35; letter-spacing: -0.02em; }
+  .picks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+  .pick {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 14px;
+    border: 1px solid #e2dedc;
+    border-radius: 12px;
+    background: #ffffff;
+  }
+  .min {
+    flex: none;
+    width: 52px;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    color: #5a2b46;
+    font-variant-numeric: tabular-nums;
+  }
+  .text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .name { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .meta { font-size: 11px; color: #767676; }
+
+  /* 7초 루프. 1% = 70ms. 카드는 280ms 간격으로 들어온다(인라인 animation-delay) */
+  .pick { animation: bb-pick 7s var(--ease-out) infinite both; }
+
+  @keyframes bb-pick {
+    0%, 6% { opacity: 0; transform: translateY(-10px) scale(0.97); }
+    12%, 88% { opacity: 1; transform: none; }
+    93%, 100% { opacity: 0; transform: none; }
+  }
+</style>

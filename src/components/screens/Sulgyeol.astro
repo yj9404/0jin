@@ -1,0 +1,109 @@
+---
+// 술결 홈: web/src/features/home/HomeScreen.tsx, DESIGN.md §2(색)·§3(글꼴)·§5(홈 위계)
+// 반복(7초): 방금 기록한 한 잔이 대표 카드로 올라오고 점수가 켜진다.
+// 기본 스타일(정지 화면)은 카드와 점수가 다 놓인 장면이다.
+---
+<div class="m">
+  <span class="logo">술결</span>
+  <div class="hero">
+    <span class="display">24잔째</span>
+    <span class="sub">평균 7.8 · 이번 달 6잔</span>
+  </div>
+  <div class="card">
+    <span class="photo"><i class="bottle"></i></span>
+    <span class="card-text">
+      <span class="card-meta">12.06 · 집</span>
+      <span class="card-name">글렌알라키 12</span>
+      <span class="card-score">8.4</span>
+    </span>
+  </div>
+  <div class="section">
+    <span class="label">지금까지의 결</span>
+    <span class="body">높게 준 잔에는 <b>셰리</b>와 <b>건과일</b> 향이 자주 있었어요.</span>
+  </div>
+</div>
+
+<style>
+  .m {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 22px 20px;
+    background: #151311;
+    color: #efeae2;
+    font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    word-break: keep-all;
+  }
+  .logo,
+  .display,
+  .card-name,
+  .card-score { font-family: 'Hahmlet', 'AppleMyungjo', serif; }
+  .logo { font-size: 17px; font-weight: 700; }
+  .hero { display: flex; flex-direction: column; gap: 2px; }
+  .display { font-size: 46px; font-weight: 600; line-height: 1.1; letter-spacing: -0.02em; }
+  .sub { font-size: 12px; color: #a49c91; }
+
+  .card {
+    display: flex;
+    gap: 14px;
+    padding: 12px;
+    border-radius: 16px;
+    background: #24201c;
+  }
+  .photo {
+    flex: none;
+    width: 64px;
+    height: 84px;
+    border-radius: 10px;
+    background: #2c2723;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  /* 병 실루엣(BottleSilhouette 대신): 목과 몸통 */
+  .bottle {
+    position: relative;
+    width: 24px;
+    height: 48px;
+    margin-bottom: 10px;
+    border-radius: 6px 6px 4px 4px;
+    background: #4a4239;
+  }
+  .bottle::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: -18px;
+    width: 8px;
+    height: 20px;
+    border-radius: 2px;
+    background: #3a332c;
+  }
+  .card-text { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; }
+  .card-meta { font-size: 11px; color: #a49c91; }
+  .card-name { font-size: 17px; font-weight: 700; line-height: 1.25; }
+  .card-score { font-size: 30px; font-weight: 600; line-height: 1; }
+
+  .section { display: flex; flex-direction: column; gap: 6px; }
+  .label { font-size: 12px; color: #8e877d; }
+  .body { font-size: 13px; line-height: 1.6; color: #cfc8be; }
+  .body b { color: #efeae2; font-weight: 600; }
+
+  /* 7초 루프. 1% = 70ms */
+  .card { animation: sg-card 7s var(--ease-out) infinite both; }
+  .card-score { animation: sg-score 7s var(--ease-out) infinite both; }
+
+  @keyframes sg-card {
+    0%, 4% { opacity: 0; transform: translateY(18px); }
+    12%, 90% { opacity: 1; transform: none; }
+    95%, 100% { opacity: 0; transform: none; }
+  }
+  @keyframes sg-score {
+    0%, 16% { opacity: 0; transform: scale(0.85); }
+    21% { opacity: 1; transform: scale(1.08); }
+    25%, 90% { opacity: 1; transform: none; }
+    95%, 100% { opacity: 0; transform: none; }
+  }
+</style>
