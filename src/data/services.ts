@@ -52,10 +52,10 @@ export type Service = {
 };
 
 /**
- * 포모봇 웹 주소. fomobot.0jin.app으로 이관 예정이고, fomobot.net은 2027년 7월에 연장하지 않고 종료한다.
- * 이관하면 이 값만 'https://fomobot.0jin.app'으로 바꾸면 된다(메타 줄의 표시 이름도 호스트에서 자동으로 바뀐다).
+ * 포모봇 웹 주소. 2026-12-10 fomobot.net에서 이관했다. fomobot.net은 2027년 7월 만료까지 이 주소로 301 리다이렉트한다.
+ * 메타 줄의 표시 이름은 호스트에서 자동으로 만들어진다.
  */
-const FOMOBOT_WEB = 'https://fomobot.net';
+const FOMOBOT_WEB = 'https://fomobot.0jin.app';
 
 export const services: Service[] = [
   {
