@@ -1,0 +1,10 @@
+// Cloudflare Workers Builds가 `npx wrangler deploy`로 배포한다.
+// 이 파일이 없으면 wrangler가 매번 "astro add cloudflare" 자동 설정을 돌리는데,
+// wrangler 4.173부터 그 단계가 실패해서 정적 사이트(dist/)만 올리도록 고정했다.
+{
+  "name": "0jin",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
