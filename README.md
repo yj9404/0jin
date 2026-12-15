@@ -81,5 +81,5 @@ public/_redirects   /projects → / (301)
 
 - 서비스 추가: `services.ts`에 항목을 넣고 `layout.ts`에 slug를 배치합니다. 필요하면 `src/content/projects/<slug>.mdx`로 본문을 씁니다.
 - `status`는 `live`(주소 표시) · `wip`(“작업 중” 표시, 애니메이션은 live와 같음, GitHub 링크) · `archived`(흑백 정지, GitHub 링크) 중 하나입니다. 주소는 `links`에 그대로 두고, 출시하면 `status`만 바꿉니다.
-- GitHub 저장소가 비공개면 `private: true`를 붙입니다. GitHub 링크는 `links`에 남겨 두되 홈·상세 페이지 어디에도 보이지 않습니다(방문자에게는 404라서).
+- GitHub 저장소가 비공개면 `private: true`를 붙입니다. 상세 페이지의 GitHub 버튼이 비활성으로 보이고, 폰에서 누르거나 PC에서 마우스를 올리면 "비공개 저장소입니다."가 작게 뜹니다(방문자에게는 404라서 이동은 막습니다).
 - 카드 화면(`screen`)은 목업(`{ type: 'mockup', name }`, `src/components/screens/index.ts`에 등록) 또는 스크린샷(`{ type: 'image', src, alt }`) 중 하나를 씁니다. `src`는 `src/assets`에서 import한 이미지나 `public/` 기준 경로입니다.

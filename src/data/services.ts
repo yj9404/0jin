@@ -7,7 +7,7 @@
  *   wip      — 주소는 숨기고 "작업 중" 표시. 커버 애니메이션은 live와 같다
  *   archived — 커버를 흑백 정지 화면으로, 주소는 숨김
  * 카드는 status와 상관없이 상세 페이지로 간다. 상세 페이지 버튼은 live면 전부, 아니면 GitHub만.
- * GitHub 저장소가 비공개면 private: true. GitHub 링크는 links에 남겨 두되 화면 어디에도 보이지 않는다.
+ * GitHub 저장소가 비공개면 private: true. 상세 페이지의 GitHub 버튼이 비활성으로 보이고, 누르거나 마우스를 올리면 "비공개 저장소입니다."가 뜬다.
  * 주소는 status와 상관없이 links에 남겨 둔다. 출시하면 status만 'live'로 바꾸면 된다.
  */
 import type { ImageMetadata } from 'astro';
@@ -39,7 +39,7 @@ export type Service = {
   /** archived에서 메타 줄에 "since – until"로 보인다 */
   until?: string;
   status: ServiceStatus;
-  /** GitHub 저장소가 비공개면 true. 방문자에게 404가 뜨므로 GitHub 링크를 숨긴다(src/lib/card.ts) */
+  /** GitHub 저장소가 비공개면 true. 방문자에게 404가 뜨므로 GitHub 버튼을 비활성으로 두고 안내 문구를 띄운다(src/lib/card.ts) */
   private?: boolean;
   links: ServiceLink[];
   /** 카드 커버 배경색 */

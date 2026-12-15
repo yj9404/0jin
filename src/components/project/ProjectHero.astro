@@ -1,7 +1,7 @@
 ---
 /** 상세 페이지 윗부분: 커버, 제목, 한 줄 설명, 메타 줄, 링크 버튼 */
 import type { Service } from '../../data/services';
-import { metaText, periodText, visibleLinks } from '../../lib/card';
+import { PRIVATE_REPO_TIP, metaText, periodText, visibleLinks } from '../../lib/card';
 import ServiceCover from '../ServiceCover.astro';
 
 interface Props {
@@ -27,13 +27,38 @@ const links = visibleLinks(service);
       {links.length > 0 && (
         <ul class="links">
           {links.map((l, i) => (
-            <li><a class:list={['button', { primary: i === 0 && l.kind !== 'github' }]} href={l.href}>{l.label} ↗</a></li>
+            <li>
+              {l.disabled ? (
+                <button type="button" class="button disabled" aria-disabled="true" aria-describedby={`tip-${i}`}>
+                  {l.label}
+                  <span class="tip" id={`tip-${i}`} role="tooltip">{PRIVATE_REPO_TIP}</span>
+                </button>
+              ) : (
+                <a class:list={['button', { primary: i === 0 && l.kind !== 'github' }]} href={l.href}>{l.label} ↗</a>
+              )}
+            </li>
           ))}
         </ul>
       )}
     </div>
   )}
 </section>
+
+<script>
+  // 폰에서 비공개 저장소 버튼을 누르면 문구를 잠깐 보여 준다(터치에는 hover가 없다)
+  function bindPrivateTips() {
+    document.querySelectorAll<HTMLButtonElement>('.hero .disabled').forEach((btn) => {
+      let timer: number | undefined;
+      btn.addEventListener('click', () => {
+        btn.classList.add('show');
+        clearTimeout(timer);
+        timer = window.setTimeout(() => btn.classList.remove('show'), 1800);
+      });
+    });
+  }
+  // ClientRouter: 처음 열 때와 페이지를 옮길 때마다 실행된다
+  document.addEventListener('astro:page-load', bindPrivateTips);
+</script>
 
 <style>
   .hero { display: flex; flex-direction: column; gap: 32px; }
@@ -60,6 +85,37 @@ const links = visibleLinks(service);
   .button:hover { border-color: var(--fg-muted); }
   .primary { background: var(--fg); border-color: var(--fg); color: var(--bg); }
   .primary:hover { background: #ffffff; border-color: #ffffff; }
+
+  /* 비공개 저장소: 누를 수 없는 버튼. PC는 마우스를 올리면, 폰은 누르면(.show, 아래 스크립트) 문구가 뜬다 */
+  .disabled {
+    position: relative;
+    background: none;
+    color: var(--fg-muted);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  .disabled:hover { border-color: var(--line); }
+  .tip {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    transform: translate(-50%, 4px);
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--fg);
+    color: var(--bg);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 150ms ease, transform 150ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .disabled:hover .tip { opacity: 1; transform: translate(-50%, 0); }
+  }
+  .disabled:focus-visible .tip,
+  .disabled.show .tip { opacity: 1; transform: translate(-50%, 0); }
 
   @media (max-width: 820px) {
     .hero { gap: 24px; }
