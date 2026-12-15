@@ -97,9 +97,9 @@ const links = visibleLinks(service);
   .disabled:hover { border-color: var(--line); }
   .tip {
     position: absolute;
-    left: 50%;
+    left: 0;
     bottom: calc(100% + 8px);
-    transform: translate(-50%, 4px);
+    transform: translateY(4px);
     padding: 6px 10px;
     border-radius: 6px;
     background: var(--fg);
@@ -112,10 +112,10 @@ const links = visibleLinks(service);
     transition: opacity 150ms ease, transform 150ms var(--ease-out);
   }
   @media (hover: hover) and (pointer: fine) {
-    .disabled:hover .tip { opacity: 1; transform: translate(-50%, 0); }
+    .disabled:hover .tip { opacity: 1; transform: none; }
   }
   .disabled:focus-visible .tip,
-  .disabled.show .tip { opacity: 1; transform: translate(-50%, 0); }
+  .disabled.show .tip { opacity: 1; transform: none; }
 
   @media (max-width: 820px) {
     .hero { gap: 24px; }
