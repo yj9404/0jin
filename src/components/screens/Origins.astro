@@ -1,0 +1,184 @@
+---
+// Origins 메인 화면: index.html, src/style.css(:root 색·글꼴, .clock·.counts·.dock), src/sim/params.ts(DIET_COLORS, SPEEDS)
+// 실제 앱은 Three.js로 그린 "암시야 현미경" 장면이라 여기서는 검은 바탕에 빛나는 세포를 SVG 원으로 그린다.
+// 식성 색: 광합성형 #a8f07a, 분해형 #e6f4ff, 포식형 #ff8a7a. 세포는 식성 색 테두리 + 번짐(.ring과 같은 표현).
+// 반복(7초): 세포들이 천천히 떠다니고, 가운데 광합성형 하나가 둘로 갈라진다.
+// 기본 스타일(정지 화면)은 갈라지기 전, 세포가 출발점에 있는 장면이다.
+
+// 떠다니는 세포: 식성, x, y, 반지름, 오갈 거리, 주기(초), 지연(초)
+const CELLS = [
+  { d: 'photo', x: 46, y: 58, r: 7, dx: 10, dy: 6, dur: 7, delay: 0 },
+  { d: 'photo', x: 150, y: 48, r: 6, dx: -8, dy: 9, dur: 6, delay: -2 },
+  { d: 'photo', x: 64, y: 150, r: 6.5, dx: 9, dy: -7, dur: 6.5, delay: -4 },
+  { d: 'photo', x: 160, y: 132, r: 5.5, dx: -10, dy: -5, dur: 7, delay: -1 },
+  { d: 'decomp', x: 120, y: 172, r: 4.5, dx: -7, dy: -6, dur: 5.5, delay: -3 },
+  { d: 'decomp', x: 30, y: 108, r: 4, dx: 8, dy: 5, dur: 6, delay: -1.5 },
+  { d: 'decomp', x: 172, y: 86, r: 4, dx: -6, dy: 8, dur: 5, delay: -2.5 },
+  { d: 'pred', x: 92, y: 40, r: 5, dx: 14, dy: 8, dur: 4.5, delay: -1 },
+  { d: 'pred', x: 140, y: 196, r: 5, dx: -12, dy: -6, dur: 5, delay: -2 },
+] as const;
+// 배경 미생물·찌꺼기: 작은 점
+const DUST = [
+  [20, 30], [74, 22], [178, 24], [110, 64], [24, 176], [86, 196], [184, 172], [132, 112], [56, 92], [176, 210],
+] as const;
+---
+<div class="m">
+  <header class="top">
+    <p class="clock"><span class="logo">ORIGINS</span><span class="time">DAY 03 · 14:20</span></p>
+    <ul class="counts">
+      <li><i class="ring photo"></i>광합성형 214</li>
+      <li><i class="ring decomp"></i>분해형 96</li>
+      <li><i class="ring pred"></i>포식형 38</li>
+    </ul>
+  </header>
+
+  <svg class="view" viewBox="0 0 200 220" aria-hidden="true">
+    <defs>
+      <filter id="og-glow" x="-1" y="-1" width="3" height="3">
+        <feGaussianBlur stdDeviation="2.2" result="b" />
+        <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+      </filter>
+      <radialGradient id="og-field" cx="50%" cy="50%" r="55%">
+        <stop offset="0%" stop-color="#0d1417" />
+        <stop offset="100%" stop-color="#000" />
+      </radialGradient>
+    </defs>
+    <circle cx="100" cy="110" r="104" fill="url(#og-field)" />
+
+    {DUST.map(([x, y]) => <circle class="dust" cx={x} cy={y} r="0.9" />)}
+
+    <g filter="url(#og-glow)">
+      {CELLS.map((c) => (
+        <g class="drift" style={`--dx: ${c.dx}px; --dy: ${c.dy}px; animation-duration: ${c.dur}s; animation-delay: ${c.delay}s`}>
+          <circle class={`cell ${c.d}`} cx={c.x} cy={c.y} r={c.r} />
+          <circle class={`core ${c.d}`} cx={c.x} cy={c.y} r={c.r * 0.35} />
+        </g>
+      ))}
+
+      <!-- 가운데에서 갈라지는 광합성형 -->
+      <g class="split a">
+        <circle class="cell photo" cx="104" cy="108" r="8" />
+        <circle class="core photo" cx="104" cy="108" r="2.8" />
+      </g>
+      <g class="split b">
+        <circle class="cell photo" cx="104" cy="108" r="8" />
+        <circle class="core photo" cx="104" cy="108" r="2.8" />
+      </g>
+    </g>
+
+    <!-- 고른 세포 표시: 점선 링 -->
+    <circle class="pick" cx="104" cy="108" r="15" />
+  </svg>
+
+  <nav class="dock">
+    <i class="pause"></i>
+    <span class="sep"></span>
+    <span class="speeds"><b>1×</b><span>2×</span></span>
+  </nav>
+</div>
+
+<style>
+  .m {
+    height: 100%;
+    box-sizing: border-box;
+    padding: 18px 16px 14px;
+    background: #000;
+    color: #b9cdd6;
+    font-family: 'IBM Plex Sans KR', 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .clock { display: flex; align-items: baseline; gap: 10px; margin: 0; }
+  .logo { font-size: 12px; font-weight: 500; letter-spacing: 0.32em; color: #fff; }
+  .time {
+    font-family: 'IBM Plex Mono', ui-monospace, monospace;
+    font-size: 10px;
+    color: #8aa3ad;
+    font-variant-numeric: tabular-nums;
+  }
+  .counts {
+    display: flex;
+    gap: 10px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 10px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .counts li { display: flex; align-items: center; gap: 5px; }
+  .ring {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    box-shadow: 0 0 6px currentColor;
+  }
+  .ring.photo { color: #a8f07a; }
+  .ring.decomp { color: #e6f4ff; }
+  .ring.pred { color: #ff8a7a; }
+
+  .view { flex: 1; min-height: 0; width: 100%; }
+  .dust { fill: #8aa3ad; opacity: 0.35; }
+  .cell { stroke-width: 1.4; fill-opacity: 0.12; }
+  .core { stroke: none; fill-opacity: 0.55; }
+  .photo { stroke: #a8f07a; fill: #a8f07a; }
+  .decomp { stroke: #e6f4ff; fill: #e6f4ff; }
+  .pred { stroke: #ff8a7a; fill: #ff8a7a; }
+  .pick { fill: none; stroke: #9fe8ff; stroke-width: 0.8; stroke-dasharray: 2 2.5; opacity: 0.8; }
+
+  .dock {
+    align-self: center;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: 999px;
+    background: rgb(10 14 16 / 0.7);
+    font-size: 11px;
+  }
+  /* 멈춤 아이콘(두 줄) */
+  .pause {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background:
+      linear-gradient(#b9cdd6, #b9cdd6) 9px 8px / 2px 10px no-repeat,
+      linear-gradient(#b9cdd6, #b9cdd6) 15px 8px / 2px 10px no-repeat;
+  }
+  .sep { width: 1px; height: 18px; background: rgb(255 255 255 / 0.14); }
+  .speeds { display: flex; gap: 2px; }
+  .speeds > * { padding: 5px 9px; border-radius: 999px; font-weight: 400; }
+  .speeds b { background: rgb(159 232 255 / 0.12); color: #9fe8ff; }
+
+  /* 7초 루프. 1% = 70ms */
+  .drift { animation: og-drift 7s ease-in-out infinite both; }
+  @keyframes og-drift {
+    0% { transform: translate(0, 0); }
+    50% { transform: translate(var(--dx), var(--dy)); }
+    100% { transform: translate(0, 0); }
+  }
+  /* 분열: 하나로 있다가(0~35%) 둘로 벌어지고(35~60%) 그대로 있다가 다시 겹쳐 처음 장면으로 */
+  .split { animation: 7s var(--ease-out) infinite both; }
+  .split.a { animation-name: og-split-a; }
+  .split.b { animation-name: og-split-b; }
+  @keyframes og-split-a {
+    0%, 35% { transform: none; }
+    60%, 88% { transform: translate(-9px, -4px) scale(0.85); }
+    100% { transform: none; }
+  }
+  @keyframes og-split-b {
+    0%, 35% { transform: none; }
+    60%, 88% { transform: translate(9px, 4px) scale(0.85); }
+    100% { transform: none; }
+  }
+  .split { transform-box: fill-box; transform-origin: center; }
+  .pick { animation: og-pick 7s linear infinite both; }
+  @keyframes og-pick {
+    0%, 30% { opacity: 0.8; }
+    40%, 92% { opacity: 0; }
+    100% { opacity: 0.8; }
+  }
+</style>

@@ -197,6 +197,22 @@ export const services: Service[] = [
     screen: { type: 'mockup', name: 'babbot' },
   },
   {
+    slug: 'origins',
+    name: 'Origins',
+    tagline: '현미경 속 단세포가 돌연변이와 환경 변화로 진화해 가는 웹 3D 관찰 게임.',
+    category: 'Web',
+    since: '2026.12',
+    status: 'wip',
+    private: true,
+    links: [
+      { kind: 'site', href: 'https://origins.0jin.app' },
+      { kind: 'github', href: 'https://github.com/yj9404/origins' },
+    ],
+    // Origins --accent
+    color: '#9FE8FF',
+    screen: { type: 'mockup', name: 'origins' },
+  },
+  {
     slug: 'two-degrees',
     name: 'TwoDegrees',
     tagline: '지인의 지인까지만 연결하는 소개팅 주선 서비스.',

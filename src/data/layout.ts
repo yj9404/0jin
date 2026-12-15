@@ -34,6 +34,7 @@ export const layout: LayoutSection[] = [
       [
         { slug: 'sulgyeol', span: 1 },
         { slug: 'babbot', span: 1 },
+        { slug: 'origins', span: 1 },
       ],
     ],
   },

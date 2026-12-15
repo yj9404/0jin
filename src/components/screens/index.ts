@@ -14,6 +14,7 @@ import KoreanTripPlanner from './KoreanTripPlanner.astro';
 import Sulgyeol from './Sulgyeol.astro';
 import Babbot from './Babbot.astro';
 import Terrarium from './Terrarium.astro';
+import Origins from './Origins.astro';
 
 export const mockups = {
   'tell-you-later': TellYouLater,
@@ -27,6 +28,7 @@ export const mockups = {
   sulgyeol: Sulgyeol,
   babbot: Babbot,
   terrarium: Terrarium,
+  origins: Origins,
 } as const;
 
 export type MockupName = keyof typeof mockups;
